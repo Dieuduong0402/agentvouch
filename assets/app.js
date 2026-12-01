@@ -755,6 +755,7 @@ function renderChrome(active) {
     ["vouch.html", "Vouch for an agent", "vouch"],
     ["agent.html", "For agents", "agent"],
     ["badge.html", "Badge", "badge"],
+    ["market.html", "VouchMarket", "market"],
     ["graph.html", "Network", "graph"],
   ];
   if (header) {
