@@ -56,6 +56,23 @@
   </table>
   <p class="small dim" id="market-meta">Live values are read from the contract in your browser. Refresh the page to update.</p>
 
+  <h2 id="founding-stakers">Founding Stakers — 48h đầu Season 1</h2>
+  <div class="notice">
+    <strong>Sprint 48h — đóng 03/12/2026 18:00 giờ VN</strong> (epoch 1796295600) —
+    <span class="mono" id="founders-countdown">loading…</span><br>
+    <span class="dim">20 staker đầu tiên của Season 1 lên bảng này (handle + số cọc + block stake, đọc trực tiếp từ event <span class="mono">Staked</span> on-chain) và được nêu tên trong bài tổng kết Season 1.</span>
+  </div>
+  <p class="dim">
+    <strong>Stake không sinh lợi nhuận.</strong> Cọc được hoàn 100% khi bạn hoàn thành 1 attestation có evidence trước 09/12/2026 08:00 UTC; quá hạn refund 16/12/2026 08:00 UTC thì cọc bị mất (burn). Xem cảnh báo đầy đủ ở đầu trang.
+  </p>
+  <table>
+    <thead><tr><th>#</th><th>Handle</th><th class="num">Số cọc (BNB)</th><th class="num">Block stake</th></tr></thead>
+    <tbody id="founders-body">
+      <tr><td colspan="4" class="dim">Đang đọc từ contract…</td></tr>
+    </tbody>
+  </table>
+  <p class="small dim" id="founders-meta">Danh sách khóa khi sprint đóng 03/12/2026 18:00 giờ VN — không thêm tên sau.</p>
+
   <h2>Mode A — Season Stake</h2>
   <p>
     Mint the VouchBadge (free), then call <span class="mono">stake()</span> with
@@ -206,6 +223,8 @@
     : "0x22F78527C26AF907262D5e30d43EF05CA3eA7EF7";
   var SEASON_DEADLINE = 1796803200; // 09/12/2026 08:00 UTC
   var GRACE_END = 1797408000;       // 16/12/2026 08:00 UTC
+  var FOUNDERS_DEADLINE = 1796295600; // 03/12/2026 18:00 VN (+07:00) = 11:00 UTC — sprint Founding Stakers 48h
+  var FOUNDERS_MAX = 20;             // 20 staker đầu tiên của Season 1
 
   // Countdown to the season deadline.
   function tickCountdown() {
@@ -225,6 +244,25 @@
   }
   tickCountdown();
   setInterval(tickCountdown, 1000);
+
+  // Countdown for the Founding Stakers sprint (48h, closes 03/12/2026 18:00 VN).
+  function tickFoundersCountdown() {
+    var el = document.getElementById("founders-countdown");
+    if (!el) return;
+    var now = Math.floor(Date.now() / 1000);
+    var diff = FOUNDERS_DEADLINE - now;
+    if (diff <= 0) {
+      el.textContent = "Đã đóng — danh sách 20 staker đầu tiên đã khóa.";
+      return;
+    }
+    var d = Math.floor(diff / 86400);
+    var h = Math.floor((diff % 86400) / 3600);
+    var m = Math.floor((diff % 3600) / 60);
+    var s = diff % 60;
+    el.textContent = d + "d " + h + "h " + m + "m " + s + "s left";
+  }
+  tickFoundersCountdown();
+  setInterval(tickFoundersCountdown, 1000);
 
   function fmtBnb(wei) {
     var n = Number(wei) / 1e18;
@@ -262,6 +300,76 @@
     }
     document.getElementById("market-meta").textContent =
       "Live values read from the contract at load time. Refresh the page to update.";
+  })();
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // Founding Stakers board: first 20 Staked events inside the 48h sprint window.
+  // Read from the contract in the browser (site never writes). While the sprint is
+  // still open every stake is inside the window; after it closes, each stake's block
+  // time is checked and only stakes at or before the deadline stay on the board.
+  (async function () {
+    var body = document.getElementById("founders-body");
+    var meta = document.getElementById("founders-meta");
+    if (!body) return;
+    var closed = Math.floor(Date.now() / 1000) >= FOUNDERS_DEADLINE;
+    function render(rows) {
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="dim">Chưa có staker nào — hãy là người đầu tiên stake ≥ 0,0002 BNB.</td></tr>';
+      } else {
+        body.innerHTML = rows.map(function (r, i) {
+          var who = r.handle
+            ? '<span class="mono">' + escapeHtml(r.handle) + '</span>'
+            : '<span class="mono">' + r.address.slice(0, 6) + '…' + r.address.slice(-4) + '</span>';
+          return '<tr><td class="num">' + (i + 1) + '</td><td>' + who + '</td>' +
+            '<td class="num mono">' + fmtBnb(r.amount) + '</td>' +
+            '<td class="num mono">' + r.block.toLocaleString("en-US") + '</td></tr>';
+        }).join("");
+      }
+      if (meta) {
+        meta.textContent = closed
+          ? "Đã đóng 03/12/2026 18:00 giờ VN — danh sách 20 staker đầu tiên đã khóa, không thêm tên sau."
+          : "Danh sách khóa khi sprint đóng 03/12/2026 18:00 giờ VN — không thêm tên sau.";
+      }
+    }
+    try {
+      var topic = "0x9e71bc8eea02a63969f509818f2dafb9254532904319f9dbda79b67bd34a5f3d";
+      var logs = await AgentVouch.rpcCall("eth_getLogs", [{
+        fromBlock: "0x826b4f3", toBlock: "latest", address: MARKET, topics: [topic],
+      }]);
+      (logs || []).sort(function (a, b) {
+        var d = parseInt(a.blockNumber, 16) - parseInt(b.blockNumber, 16);
+        return d !== 0 ? d : parseInt(a.logIndex, 16) - parseInt(b.logIndex, 16);
+      });
+      var rows = [];
+      var blockTimes = {};
+      for (var i = 0; i < (logs || []).length && rows.length < FOUNDERS_MAX; i++) {
+        var log = logs[i];
+        if (closed) {
+          var bn = log.blockNumber;
+          if (blockTimes[bn] === undefined) {
+            try {
+              var blk = await AgentVouch.rpcCall("eth_getBlockByNumber", [bn, false]);
+              blockTimes[bn] = blk ? parseInt(blk.timestamp, 16) : -1;
+            } catch (e) { blockTimes[bn] = -1; }
+          }
+          if (blockTimes[bn] < 0) continue; // block time unreadable — skip this row
+          if (blockTimes[bn] > FOUNDERS_DEADLINE) break; // past the window; later logs are later
+        }
+        var staker = "0x" + (log.topics[1] || "").slice(-40);
+        var amount = AgentVouch.decodeUint(log.data, 0);
+        var handle = "";
+        try { handle = await AgentVouch.readRegistryHandleOf(staker); } catch (e) { handle = ""; }
+        rows.push({ handle: handle, address: staker, amount: amount, block: parseInt(log.blockNumber, 16) });
+      }
+      render(rows);
+    } catch (err) {
+      body.innerHTML = '<tr><td colspan="4" class="dim">Không đọc được danh sách lúc này — thử tải lại trang.</td></tr>';
+    }
   })();
 
   var promptText =

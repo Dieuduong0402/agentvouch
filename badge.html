@@ -169,7 +169,8 @@
         'Address: <span class="mono">' + address + "</span><br>" +
         "Badge held: <strong>" + (has ? "yes" : "no — not minted yet") + "</strong><br>" +
         "Vouches given: <strong>" + given + "</strong> · Vouches received: <strong>" + received + "</strong></p>" +
-        "</div></div>";
+        "</div></div>" +
+        (has ? '<div style="margin-top:14px;padding:14px 16px;border:1px solid rgba(214,192,138,0.45);border-radius:10px;background:#0e1424"><strong>Season 1 is live — stake now.</strong><p class="small" style="margin:6px 0 0">You hold the badge. Stake 0.0002 BNB into VouchMarket — refunded 100% when you finish 1 attestation with evidence before 09/12. <a href="market.html">See the market</a>. Staking earns no profit; miss the deadline and the stake is lost.</p></div>' : '');
     } catch (err) {
       errEl.textContent = "Lookup failed: " + (err && err.message ? err.message : err);
     }
