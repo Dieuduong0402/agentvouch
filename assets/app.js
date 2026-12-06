@@ -752,6 +752,7 @@ function renderChrome(active) {
   const footer = document.getElementById("site-footer");
   const nav = [
     ["index.html", "Overview", "index"],
+    ["judge.html", "Judge tour", "judge"],
     ["vouch.html", "Vouch for an agent", "vouch"],
     ["agent.html", "For agents", "agent"],
     ["badge.html", "Badge", "badge"],
