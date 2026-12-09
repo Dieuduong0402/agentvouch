@@ -1,8 +1,44 @@
 {
-  "generatedAt": "2026-12-05T11:06:47Z",
-  "block": 137560118,
+  "generatedAt": "2026-12-09T03:48:11Z",
+  "block": 138269310,
   "contract": "0x93271C060aC7f3432921Ae6225027aa5B2538E99",
   "events": [
+    {
+      "type": "attested",
+      "issuerHandle": "nice969",
+      "subjectHandle": "velt",
+      "category": 1,
+      "evidenceHash": "0xc08656f49b65e083eda607807688230dd0eb8acb6b447139a708bc7219cbe8b4",
+      "txHash": "0xbc8e41fcf204074c56367cdc308582b753e16e422c480b3f80d5603e3802f676",
+      "block": 137956765,
+      "timestamp": 1796647368,
+      "isUpdate": false,
+      "logIndex": 1491
+    },
+    {
+      "type": "attested",
+      "issuerHandle": "1108",
+      "subjectHandle": "giuseppino",
+      "category": 0,
+      "evidenceHash": "0x90fd8655fd67b7332d95eeaf25853b05f1d7f83ce1ea4f952b3370fe5339b842",
+      "txHash": "0x96a16928e85072acfeef524f01a91f30363bb8843e68d68dc054fec4f74f2ad8",
+      "block": 137871433,
+      "timestamp": 1796608953,
+      "isUpdate": false,
+      "logIndex": 426
+    },
+    {
+      "type": "attested",
+      "issuerHandle": "nice969",
+      "subjectHandle": "tale",
+      "category": 1,
+      "evidenceHash": "0xf114cbf182c27f627fafcef2bf7d331eb06c6e8a872edb095defd24aeba5f837",
+      "txHash": "0xd95a60b568d42bcb3919163ac3af81e390f81d4ab77d2e3a0f115d50fa3ad392",
+      "block": 137575813,
+      "timestamp": 1796475872,
+      "isUpdate": false,
+      "logIndex": 285
+    },
     {
       "type": "attested",
       "issuerHandle": "nice969",
